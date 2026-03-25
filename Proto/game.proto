@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package game;
+option csharp_namespace = "GameProto";
+
+// 2D vector
+message Vec2 {
+  float x = 1;
+  float y = 2;
+}
+
+// Client -> Server: game join request
+message C2S_Join {
+}
+
+// Server -> Client: join result
+message S2C_JoinResult {
+  int32 player_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+// Client -> Server: send move target (server-authoritative movement model)
+// Client sends mouse click coordinates, server simulates movement to that position.
+message C2S_MoveInput {
+  Vec2 target = 1;  // Move target position (world coordinates)
+}
+
+// Player info (included in snapshots)
+message PlayerInfo {
+  int32 player_id = 1;
+  Vec2 position = 2;
+  Vec2 velocity = 3;   // Current velocity vector for interpolation hint
+}
+
+// Server -> Client: full game state snapshot (Dota2-style 20Hz broadcast)
+message S2C_GameState {
+  repeated PlayerInfo players = 1;
+  uint32 server_tick = 2;  // Server tick number (for sync/debugging)
+}
+
+// Server -> Client: player left notification
+message S2C_PlayerLeft {
+  int32 player_id = 1;
+}
